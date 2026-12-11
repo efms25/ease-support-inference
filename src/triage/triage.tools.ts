@@ -63,6 +63,11 @@ export const tools: FunctionTool[] = [
           type: "string",
           description: "Full text/message of reported problem",
         },
+        type: {
+          type: "string",
+          enum: ['damaged_product', 'missing_product', 'recipment_unavailable', 'incorrect_addres', 'vehicle_breakdown'],
+          description: "The approximate type of conflict informed by the client"
+        }
       },
       required: ["refId", "problemDescription"],
     },
