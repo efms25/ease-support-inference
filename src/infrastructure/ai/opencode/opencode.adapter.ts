@@ -29,7 +29,7 @@ export class OpencodeAdapter implements AiProvider {
       {
         model,
         instructions,
-        input: messages,
+        input: JSON.stringify(messages),
         tools: tools ?? [],
         ...(outputFormat !== undefined
           ? {

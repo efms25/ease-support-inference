@@ -1,35 +1,91 @@
 import type { AiProvider } from "../infrastructure/ai/AiProvider.interface.ts";
 import type { AiProviderOptions } from "../infrastructure/ai/AiProviderOptions.type.ts";
 import type { AiProviderQuestion } from "../infrastructure/ai/AiProviderQuestion.type.ts";
+import type { MessageRole } from "../infrastructure/ai/Message-role.type.ts";
 import { DeliveyInferenceSchema } from "../schemas/delivery-inference.schema.ts";
 import { TriageInstructionPrompt } from "./triage.prompts-factory.ts";
+import { TriageService } from "./triage.service.ts";
 import { tools } from "./triage.tools.ts";
 
-export async function generateTriageOperationResponse(input: string, provider: AiProvider) {
+export class TriageAiInferenceService {
+  constructor(private readonly triageService: TriageService, private readonly aiProvider: AiProvider) {}
+
+  async generateTriageOperationResponse(input: string) {
     const instructions = TriageInstructionPrompt();
     const outputSchema = DeliveyInferenceSchema.toJSONSchema();
-    
-    let message: AiProviderQuestion[] = [{
+
+    let message: AiProviderQuestion[] = [
+      {
         role: "user",
-        content: input
-    }]
+        content: input,
+      },
+    ];
 
     const options: AiProviderOptions = {
-        temperatura: 0.7,
-        outputFormat: outputSchema
-    }
+      temperatura: 0.7,
+      outputFormat: outputSchema,
+    };
 
-    let response = await provider.generate(
-        instructions,
-        message,
-        tools,
-        options
-    )
+    let response = await this.aiProvider.generate(
+      instructions,
+      message,
+      tools,
+      options,
+    );
 
-    while(true) {
-        const calls = response.functionCalls;
-        // implement function calling 
-        
-        return response;
+    const maxIterations = 10;
+    let iterations = 0;
+
+    while (iterations < maxIterations) {
+      const calls = response.functionCalls;
+
+      if (!calls || !calls.length) {
+        return response.content;
+      }
+
+      const output_calls = await Promise.all(
+        calls.map(async (call: any) => {
+          const args = JSON.parse(call?.arguments || {});
+          const name = call.name;
+
+          const result = await this.functionHandler(name, args);
+
+          return {
+            role: "function_call_output" as MessageRole,
+            content: JSON.stringify(result),
+          };
+        }),
+      );
+
+      response = await this.aiProvider.generate(instructions, output_calls, tools, {
+        ...options,
+        id: response.id as string,
+      });
+
+      iterations++;
     }
+  }
+
+  private async functionHandler(name: string, args: any) {
+    switch (name) {
+      case "findDelivery": {
+        return this.triageService.findDelivery(args.id);
+      }
+      case "findPickup": {
+        return this.triageService.findPickup(args.id);
+      }
+      case "registerPickupDelay": {
+        return this.triageService.registerPickupDelay(args.id)
+      }
+      case "registerIncident": {
+        return this.triageService.registerIncident(args.refId, args.problemDescription, args.type)
+      }
+      case "registerClientCompliant": {
+        return this.triageService.registerClientCompliant(args.client, args.complaint)
+      }
+      case "forwardHumanIntervention": {
+        return this.triageService.forwardHumanIntervention(args.message, args.justification, args.chatId, args.refId)
+      }
+    }
+  }
 }

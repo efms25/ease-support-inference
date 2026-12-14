@@ -1,7 +1,7 @@
 export type AiProviderResponse = {
     id?: string;
     content: string;
-    functionCalls?: unknown;
+    functionCalls?: Array<unknown>;
     provider?: string;
     model?: string;
     usage?: {
