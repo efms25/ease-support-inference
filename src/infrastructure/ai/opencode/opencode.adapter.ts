@@ -29,7 +29,7 @@ export class OpencodeAdapter implements AiProvider {
       {
         model,
         instructions,
-        input: JSON.stringify(messages),
+        input: messages,
         tools: tools ?? [],
         ...(outputFormat !== undefined
           ? {
@@ -43,11 +43,11 @@ export class OpencodeAdapter implements AiProvider {
               },
             }
           : {}),
-        previous_response_id: options?.id || null,
+        // previous_response_id: options?.id || null,
       },
       {
         headers: {
-          "x-opencode-session": options?.id ?? randomUUID(),
+          "x-opencode-session": options?.sessionId ?? randomUUID(),
           "User-Agent": "ease-support-inference/1.0",
         },
       },

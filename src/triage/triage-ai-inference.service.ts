@@ -1,6 +1,10 @@
+import { randomUUID } from "crypto";
 import type { AiProvider } from "../infrastructure/ai/AiProvider.interface.ts";
 import type { AiProviderOptions } from "../infrastructure/ai/AiProviderOptions.type.ts";
-import type { AiProviderQuestion } from "../infrastructure/ai/AiProviderQuestion.type.ts";
+import type {
+  AiProviderQuestion,
+  FuncitonCallItem,
+} from "../infrastructure/ai/AiProviderQuestion.type.ts";
 import type { MessageRole } from "../infrastructure/ai/Message-role.type.ts";
 import { DeliveyInferenceSchema } from "../schemas/delivery-inference.schema.ts";
 import { TriageInstructionPrompt } from "./triage.prompts-factory.ts";
@@ -8,7 +12,10 @@ import { TriageService } from "./triage.service.ts";
 import { tools } from "./triage.tools.ts";
 
 export class TriageAiInferenceService {
-  constructor(private readonly triageService: TriageService, private readonly aiProvider: AiProvider) {}
+  constructor(
+    private readonly triageService: TriageService,
+    private readonly aiProvider: AiProvider,
+  ) {}
 
   async generateTriageOperationResponse(input: string) {
     const instructions = TriageInstructionPrompt();
@@ -22,6 +29,7 @@ export class TriageAiInferenceService {
     ];
 
     const options: AiProviderOptions = {
+      sessionId: `ses_${randomUUID()}`,
       temperatura: 0.7,
       outputFormat: outputSchema,
     };
@@ -44,20 +52,20 @@ export class TriageAiInferenceService {
       }
 
       const output_calls = await Promise.all(
-        calls.map(async (call: any) => {
-          const args = JSON.parse(call?.arguments || {});
-          const name = call.name;
-
-          const result = await this.functionHandler(name, args);
+        calls.map(async (call):Promise<AiProviderQuestion> => {
+          const args = JSON.parse(call?.arguments || "{}");
+          const result = await this.functionHandler(call.name, args);
 
           return {
-            role: "function_call_output" as MessageRole,
-            content: JSON.stringify(result),
+            type: "function_call_output",
+            call_id: call.call_id,
+            output: JSON.stringify(result),
           };
         }),
       );
 
-      response = await this.aiProvider.generate(instructions, output_calls, tools, {
+      message = [...message, ...calls, ...output_calls];
+      response = await this.aiProvider.generate(instructions, message, tools, {
         ...options,
         id: response.id as string,
       });
@@ -75,16 +83,28 @@ export class TriageAiInferenceService {
         return this.triageService.findPickup(args.id);
       }
       case "registerPickupDelay": {
-        return this.triageService.registerPickupDelay(args.id)
+        return this.triageService.registerPickupDelay(args.id);
       }
       case "registerIncident": {
-        return this.triageService.registerIncident(args.refId, args.problemDescription, args.type)
+        return this.triageService.registerIncident(
+          args.refId,
+          args.problemDescription,
+          args.type,
+        );
       }
       case "registerClientCompliant": {
-        return this.triageService.registerClientCompliant(args.client, args.complaint)
+        return this.triageService.registerClientCompliant(
+          args.client,
+          args.complaint,
+        );
       }
       case "forwardHumanIntervention": {
-        return this.triageService.forwardHumanIntervention(args.message, args.justification, args.chatId, args.refId)
+        return this.triageService.forwardHumanIntervention(
+          args.message,
+          args.justification,
+          args.chatId,
+          args.refId,
+        );
       }
     }
   }

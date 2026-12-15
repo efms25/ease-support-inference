@@ -1,7 +1,9 @@
+import type { FuncitonCallItem } from "./AiProviderQuestion.type.ts";
+
 export type AiProviderResponse = {
     id?: string;
     content: string;
-    functionCalls?: Array<unknown>;
+    functionCalls?: Array<FuncitonCallItem>;
     provider?: string;
     model?: string;
     usage?: {

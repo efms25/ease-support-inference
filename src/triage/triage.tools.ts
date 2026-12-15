@@ -11,6 +11,7 @@ export const tools: FunctionTool[] = [
         id: { type: "string", description: "Delivery id" },
       },
       required: ["id"],
+      additionalProperties: false 
     },
     strict: true,
   },
@@ -24,8 +25,10 @@ export const tools: FunctionTool[] = [
         id: { type: "string", description: "Pickup id" },
       },
       required: ["id"],
+      additionalProperties: false 
     },
     strict: true,
+    
   },
   {
     type: "function" as const,
@@ -37,12 +40,14 @@ export const tools: FunctionTool[] = [
       properties: {
         id: { type: "string", description: "Pickup id" },
         reportedAt: {
-          type: "date",
+          type: "string",
+          format: "date",
           description: "Date of the delayed report",
         },
         report: { type: "string", description: "Delay report inform" },
       },
-      required: ["id", "reportedAt"],
+      required: ["id", "reportedAt", "report"],
+      additionalProperties: false 
     },
     strict: true,
   },
@@ -69,7 +74,8 @@ export const tools: FunctionTool[] = [
           description: "The approximate type of conflict informed by the client"
         }
       },
-      required: ["refId", "problemDescription"],
+      required: ["refId", "problemDescription", "type"],
+      additionalProperties: false 
     },
     strict: true,
   },
@@ -87,6 +93,7 @@ export const tools: FunctionTool[] = [
         },
       },
       required: ["client", "compliant"],
+      additionalProperties: false 
     },
     strict: true,
   },
@@ -97,7 +104,7 @@ export const tools: FunctionTool[] = [
     parameters: {
       type: "object",
       properties: {
-        messages: { type: "string[]", description: "List of chat messages" },
+        messages: { type: "array", items: { type: "string"}, description: "List of chat messages" },
         justification: {
           type: "string",
           description: "Why the opperation was forwarded to a human",
@@ -105,7 +112,8 @@ export const tools: FunctionTool[] = [
         chatId: { type: "string", description: "id of the chat session" },
         refId: { type: "string", description: "Pickup/delivery id" },
       },
-      required: ["messages", "justification"],
+      required: ["messages", "justification", "chatId", "refId"],
+      additionalProperties: false
     },
     strict: true,
   },

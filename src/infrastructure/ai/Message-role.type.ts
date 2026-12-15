@@ -1,1 +1,1 @@
-export type MessageRole = "system" | "user" | "assistant" | "function_call_output"
+export type MessageRole = "system" | "user" | "assistant"

@@ -1,5 +1,6 @@
 export type AiProviderOptions = {
     id?: string;
+    sessionId?: string;
     model?: string;
     temperatura?: number;
     seed?: string;
