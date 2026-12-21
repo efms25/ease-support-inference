@@ -21,7 +21,11 @@ export class OpencodeAdapter implements AiProvider {
     tools?: FunctionTool[],
     options?: AiProviderOptions,
   ): Promise<AiProviderResponse> {
-    const model = options?.model || process.env.DEFAULT_MODEL || "hy4-flash";
+    const model = options?.model;
+
+    if(!model) {
+      throw new Error("OpencodeAdapter: options.model is required; Resolve trough ModelRouter")
+    }
 
     const outputFormat = options?.outputFormat;
 
@@ -57,6 +61,7 @@ export class OpencodeAdapter implements AiProvider {
       content: inference.output_text,
       id: inference.id,
       functionCalls: inference.output.filter(item => item.type === "function_call"),
+      provider: "opencode-go",
       model,
       usage: {
         inputTokens: inference.usage?.input_tokens,

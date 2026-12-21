@@ -1,15 +1,12 @@
 import { randomUUID } from "crypto";
 import type { AiProvider } from "../infrastructure/ai/AiProvider.interface.ts";
 import type { AiProviderOptions } from "../infrastructure/ai/AiProviderOptions.type.ts";
-import type {
-  AiProviderQuestion,
-  FuncitonCallItem,
-} from "../infrastructure/ai/AiProviderQuestion.type.ts";
-import type { MessageRole } from "../infrastructure/ai/Message-role.type.ts";
+import type { AiProviderQuestion } from "../infrastructure/ai/AiProviderQuestion.type.ts";
 import { DeliveyInferenceSchema } from "../schemas/delivery-inference.schema.ts";
 import { TriageInstructionPrompt } from "./triage.prompts-factory.ts";
 import { TriageService } from "./triage.service.ts";
 import { tools } from "./triage.tools.ts";
+import type { TriageTask } from "./triage.contracts.ts";
 
 export class TriageAiInferenceService {
   constructor(
@@ -28,7 +25,7 @@ export class TriageAiInferenceService {
       },
     ];
 
-    const options: AiProviderOptions = {
+    const baseOptions: AiProviderOptions = {
       sessionId: `ses_${randomUUID()}`,
       temperatura: 0.7,
       outputFormat: outputSchema,
@@ -38,39 +35,83 @@ export class TriageAiInferenceService {
       instructions,
       message,
       tools,
-      options,
+      {
+        ...baseOptions,
+        task: "triage.classify",
+      },
     );
 
     const maxIterations = 10;
     let iterations = 0;
+    let shouldEscalate = false;
 
     while (iterations < maxIterations) {
       const calls = response.functionCalls;
 
       if (!calls || !calls.length) {
-        return response.content;
+        break;
       }
 
       const output_calls = await Promise.all(
-        calls.map(async (call):Promise<AiProviderQuestion> => {
+        calls.map(async (call): Promise<AiProviderQuestion> => {
           const args = JSON.parse(call?.arguments || "{}");
-          const result = await this.functionHandler(call.name, args);
+          try {
+            const result = await this.functionHandler(call.name, args);
 
-          return {
-            type: "function_call_output",
-            call_id: call.call_id,
-            output: JSON.stringify(result),
-          };
+            return {
+              type: "function_call_output",
+              call_id: call.call_id,
+              output: JSON.stringify(result),
+            };
+          } catch (error) {
+            shouldEscalate = true;
+            return {
+              type: "function_call_output",
+              call_id: call.call_id,
+              output: JSON.stringify({ error: String(error) }),
+            };
+          }
         }),
       );
 
       message = [...message, ...calls, ...output_calls];
-      response = await this.aiProvider.generate(instructions, message, tools, {
-        ...options,
-        id: response.id as string,
-      });
-
       iterations++;
+      if (iterations >= 2) {
+        shouldEscalate = true
+      }
+
+      const task: TriageTask = shouldEscalate 
+        ? "traige.escalation"
+        : "triage.tool_step"
+      
+      response = await this.aiProvider.generate(instructions, message, tools, {
+        ...baseOptions,
+        task
+      });
+    }
+
+    if (response.content && this.isValidTriageContent(response.content)) {
+      return response.content;
+    }
+
+    const escalationResponse = await this.aiProvider.generate(
+      instructions,
+      message,
+      tools,
+      {
+        ...baseOptions,
+        task: "triage.escalation"
+      }
+    )
+
+    return escalationResponse.content
+  }
+
+  private isValidTriageContent(content: string): boolean {
+    try {
+      return DeliveyInferenceSchema.safeParse(JSON.parse(content)).success;
+    } catch {
+      return false;
     }
   }
 
