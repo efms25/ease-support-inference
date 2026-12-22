@@ -2,9 +2,9 @@ import type { ModelPolicy, ModelTier } from "../infrastructure/ai/routing/model-
 import type { TriageTask } from "./triage.contracts.ts";
 
 const policy: Record<TriageTask, ModelTier> = {
-  "triage.clissify": "low",
+  "triage.classify": "low",
   "triage.tool_step": "low",
-  "traige.escalation": "high",
+  "triage.escalation": "high",
 };
 
 export const triageModelPolicy: ModelPolicy = policy;

@@ -27,14 +27,19 @@ export class TriageService {
     return Promise.resolve(data);
   }
 
-  async registerPickupDelay(id: string) {
+  async registerPickupDelay(id: string, report: string, reportedAt: Date) {
     const pickup = this.db.pickups.find((f) => f.id === id);
+
+
 
     if (!pickup) {
       return Promise.reject("Not Found");
     }
-
+    pickup.lateReport = report;
+    pickup.lateReportAt = reportedAt;
     pickup.isLate = true;
+
+    return Promise.resolve(true);
   }
 
   async registerIncident(

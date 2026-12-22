@@ -1,4 +1,4 @@
 export type TriageTask =
-  | "triage.clissify"
+  | "triage.classify"
   | "triage.tool_step"
-  | "traige.escalation";
+  | "triage.escalation";

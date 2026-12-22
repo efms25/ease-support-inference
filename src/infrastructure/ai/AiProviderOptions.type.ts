@@ -6,7 +6,7 @@ export type AiProviderOptions = {
     model?: string;
     task?: string;
     tier?: ModelTier;
-    temperatura?: number;
+    temperature?: number;
     seed?: string;
     max_tokens?: number;
     outputFormat?: Record<string, unknown>

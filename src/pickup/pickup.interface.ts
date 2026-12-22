@@ -4,5 +4,7 @@ export interface IPickup {
     status: 'pending' | 'in_progress' | 'collected' | 'failed' | 'canceled',
     createdAt: Date | null,
     completedAt: Date | null,
-    isLate?: boolean
+    isLate?: boolean,
+    lateReport?: string,
+    lateReportAt?: Date
 }

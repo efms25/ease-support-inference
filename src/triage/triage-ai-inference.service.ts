@@ -27,7 +27,7 @@ export class TriageAiInferenceService {
 
     const baseOptions: AiProviderOptions = {
       sessionId: `ses_${randomUUID()}`,
-      temperatura: 0.7,
+      temperature: 0.7,
       outputFormat: outputSchema,
     };
 
@@ -54,8 +54,8 @@ export class TriageAiInferenceService {
 
       const output_calls = await Promise.all(
         calls.map(async (call): Promise<AiProviderQuestion> => {
-          const args = JSON.parse(call?.arguments || "{}");
           try {
+            const args = JSON.parse(call?.arguments || "{}");
             const result = await this.functionHandler(call.name, args);
 
             return {
@@ -77,16 +77,16 @@ export class TriageAiInferenceService {
       message = [...message, ...calls, ...output_calls];
       iterations++;
       if (iterations >= 2) {
-        shouldEscalate = true
+        shouldEscalate = true;
       }
 
-      const task: TriageTask = shouldEscalate 
-        ? "traige.escalation"
-        : "triage.tool_step"
-      
+      const task: TriageTask = shouldEscalate
+        ? "triage.escalation"
+        : "triage.tool_step";
+
       response = await this.aiProvider.generate(instructions, message, tools, {
         ...baseOptions,
-        task
+        task,
       });
     }
 
@@ -100,11 +100,11 @@ export class TriageAiInferenceService {
       tools,
       {
         ...baseOptions,
-        task: "triage.escalation"
-      }
-    )
+        task: "triage.escalation",
+      },
+    );
 
-    return escalationResponse.content
+    return escalationResponse.content;
   }
 
   private isValidTriageContent(content: string): boolean {
@@ -124,7 +124,11 @@ export class TriageAiInferenceService {
         return this.triageService.findPickup(args.id);
       }
       case "registerPickupDelay": {
-        return this.triageService.registerPickupDelay(args.id);
+        return this.triageService.registerPickupDelay(
+          args.id,
+          args.report,
+          args.reportedAt,
+        );
       }
       case "registerIncident": {
         return this.triageService.registerIncident(
@@ -141,7 +145,7 @@ export class TriageAiInferenceService {
       }
       case "forwardHumanIntervention": {
         return this.triageService.forwardHumanIntervention(
-          args.message,
+          args.messages,
           args.justification,
           args.chatId,
           args.refId,
