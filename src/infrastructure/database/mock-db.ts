@@ -2,13 +2,6 @@ import type { IDelivery } from "../../delivery/delivery.interface.ts";
 import type { IPickup } from "../../pickup/pickup.interface.ts";
 import type { MockDatabase } from "./mock-database.type.ts";
 
-const mockDb: MockDatabase = {
-  deliveries: [],
-  pickups: [],
-  incidents: [],
-  complaints: [],
-  humanInterventionRequests: [],
-};
 
 const seedDelivery: IDelivery[] = [
   {
@@ -95,64 +88,71 @@ const seedDelivery: IDelivery[] = [
 
 const seedPickup: IPickup[] = [
   {
-    id: 'pick-001',
-    item: 'Laptop Dell Latitude 5540',
-    status: 'pending',
-    createdAt: new Date('2026-12-10T08:00:00'),
+    id: "pick-001",
+    item: "Laptop Dell Latitude 5540",
+    status: "pending",
+    createdAt: new Date("2026-12-10T08:00:00"),
     completedAt: null as unknown as Date,
   },
   {
-    id: 'pick-002',
-    item: 'Wireless Keyboard',
-    status: 'in_progress',
-    createdAt: new Date('2026-12-09T09:30:00'),
+    id: "pick-002",
+    item: "Wireless Keyboard",
+    status: "in_progress",
+    createdAt: new Date("2026-12-09T09:30:00"),
     completedAt: null as unknown as Date,
   },
   {
-    id: 'pick-003',
+    id: "pick-003",
     item: 'Office Monitor 27"',
-    status: 'collected',
-    createdAt: new Date('2026-12-08T10:00:00'),
-    completedAt: new Date('2026-12-08T14:30:00'),
+    status: "collected",
+    createdAt: new Date("2026-12-08T10:00:00"),
+    completedAt: new Date("2026-12-08T14:30:00"),
   },
   {
-    id: 'pick-004',
-    item: 'Industrial Printer',
-    status: 'failed',
-    createdAt: new Date('2026-12-07T11:00:00'),
+    id: "pick-004",
+    item: "Industrial Printer",
+    status: "failed",
+    createdAt: new Date("2026-12-07T11:00:00"),
     completedAt: null as unknown as Date,
   },
   {
-    id: 'pick-005',
-    item: 'Network Router',
-    status: 'canceled',
-    createdAt: new Date('2026-12-11T08:15:00'),
+    id: "pick-005",
+    item: "Network Router",
+    status: "canceled",
+    createdAt: new Date("2026-12-11T08:15:00"),
     completedAt: null as unknown as Date,
   },
   {
-    id: 'pick-006',
-    item: 'Barcode Scanner',
-    status: 'in_progress',
-    createdAt: new Date('2026-12-10T07:45:00'),
+    id: "pick-006",
+    item: "Barcode Scanner",
+    status: "in_progress",
+    createdAt: new Date("2026-12-10T07:45:00"),
     completedAt: null as unknown as Date,
   },
   {
-    id: 'pick-007',
-    item: 'Thermal Printer',
-    status: 'collected',
-    createdAt: new Date('2026-12-06T09:00:00'),
-    completedAt: new Date('2026-12-06T15:20:00'),
+    id: "pick-007",
+    item: "Thermal Printer",
+    status: "collected",
+    createdAt: new Date("2026-12-06T09:00:00"),
+    completedAt: new Date("2026-12-06T15:20:00"),
   },
   {
-    id: 'pick-008',
-    item: 'Packaging Materials',
-    status: 'failed',
-    createdAt: new Date('2026-12-05T13:00:00'),
+    id: "pick-008",
+    item: "Packaging Materials",
+    status: "failed",
+    createdAt: new Date("2026-12-05T13:00:00"),
     completedAt: null as unknown as Date,
   },
 ];
 
-mockDb.deliveries.push(...seedDelivery);
-mockDb.pickups.push(...seedPickup);
+export function createMockDb(): MockDatabase {
+  return {
+    deliveries: structuredClone(seedDelivery),
+    pickups: structuredClone(seedPickup),
+    incidents: [],
+    complaints: [],
+    humanInterventionRequests: [],
+  };
+}
 
-export { mockDb };
+export const mockDb = createMockDb();

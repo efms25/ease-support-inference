@@ -17,7 +17,9 @@ const DeliveyInferenceSchema = z.object({
     humanIntervention: HumanIntervention,
 })
 
+export type TriageOutput = z.infer<typeof DeliveyInferenceSchema>
+
 
 export {
-    DeliveyInferenceSchema
+    DeliveyInferenceSchema,
 }

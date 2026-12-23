@@ -6,7 +6,12 @@ import { DeliveyInferenceSchema } from "../schemas/delivery-inference.schema.ts"
 import { TriageInstructionPrompt } from "./triage.prompts-factory.ts";
 import { TriageService } from "./triage.service.ts";
 import { tools } from "./triage.tools.ts";
-import type { TriageTask } from "./triage.contracts.ts";
+import type {
+  ToolCallTrace,
+  TriageRunOptions,
+  TriageRunResult,
+  TriageTask,
+} from "./triage.contracts.ts";
 
 export class TriageAiInferenceService {
   constructor(
@@ -15,6 +20,11 @@ export class TriageAiInferenceService {
   ) {}
 
   async generateTriageOperationResponse(input: string) {
+    const result = await this.runTriage(input);
+    return result.content;
+  }
+
+  async runTriage(input: string, options: TriageRunOptions = {}) {
     const instructions = TriageInstructionPrompt();
     const outputSchema = DeliveyInferenceSchema.toJSONSchema();
 
@@ -24,28 +34,44 @@ export class TriageAiInferenceService {
         content: input,
       },
     ];
-
     const baseOptions: AiProviderOptions = {
       sessionId: `ses_${randomUUID()}`,
-      temperature: 0.7,
+      temperature: options.temperature ?? 0.7,
       outputFormat: outputSchema,
+      ...(options.tier ? { tier: options.tier } : {}),
+    };
+    const trace: TriageRunResult["trace"] = {
+      steps: [],
+      toolCalls: [],
+      iterations: 0,
+      escalated: false,
+      finalSource: "model",
     };
 
-    let response = await this.aiProvider.generate(
-      instructions,
-      message,
-      tools,
-      {
+    const callModel = async (task: TriageTask, m: AiProviderQuestion[]) => {
+      const t0 = performance.now();
+      const r = await this.aiProvider.generate(instructions, m, tools, {
         ...baseOptions,
-        task: "triage.classify",
-      },
-    );
+        task,
+      });
+
+      trace.steps.push({
+        task,
+        durationMs: Math.round(performance.now() - t0),
+        functionCallNames: (r.functionCalls ?? []).map((c) => c.name),
+        ...(r.model ? { model: r.model } : {}),
+        ...(r.provider ? { provider: r.provider } : {}),
+        ...(r.usage ? { usage: r.usage } : {}),
+      });
+      return r;
+    };
+
+    let response = await callModel("triage.classify", message);
 
     const maxIterations = 10;
-    let iterations = 0;
     let shouldEscalate = false;
 
-    while (iterations < maxIterations) {
+    while (trace.iterations < maxIterations) {
       const calls = response.functionCalls;
 
       if (!calls || !calls.length) {
@@ -54,9 +80,18 @@ export class TriageAiInferenceService {
 
       const output_calls = await Promise.all(
         calls.map(async (call): Promise<AiProviderQuestion> => {
+          const record: ToolCallTrace = {
+            name: call.name,
+            args: call.arguments,
+            ok: true,
+          };
+
           try {
             const args = JSON.parse(call?.arguments || "{}");
+            record.args = args;
+
             const result = await this.functionHandler(call.name, args);
+            trace.toolCalls.push(record);
 
             return {
               type: "function_call_output",
@@ -65,6 +100,13 @@ export class TriageAiInferenceService {
             };
           } catch (error) {
             shouldEscalate = true;
+
+            trace.toolCalls.push({
+              ...record,
+              ok: false,
+              error: String(error),
+            });
+
             return {
               type: "function_call_output",
               call_id: call.call_id,
@@ -75,43 +117,47 @@ export class TriageAiInferenceService {
       );
 
       message = [...message, ...calls, ...output_calls];
-      iterations++;
-      if (iterations >= 2) {
+      trace.iterations++;
+
+      if (trace.iterations >= 2) {
         shouldEscalate = true;
+      }
+
+      if (shouldEscalate) {
+        trace.escalated = true;
       }
 
       const task: TriageTask = shouldEscalate
         ? "triage.escalation"
         : "triage.tool_step";
 
-      response = await this.aiProvider.generate(instructions, message, tools, {
-        ...baseOptions,
-        task,
-      });
+      response = await callModel(task, message);
     }
 
-    if (response.content && this.isValidTriageContent(response.content)) {
-      return response.content;
+    let parsed = this.tryParse(response.content);
+
+    if (parsed == null) {
+      trace.finalSource = "escalation-fallback";
+      trace.escalated = true;
+
+      response = await callModel("triage.escalation", message);
+      parsed = this.tryParse(response.content)
     }
 
-    const escalationResponse = await this.aiProvider.generate(
-      instructions,
-      message,
-      tools,
-      {
-        ...baseOptions,
-        task: "triage.escalation",
-      },
-    );
-
-    return escalationResponse.content;
+    return {
+      content: response.content,
+      output: parsed,
+      valid: parsed != null,
+      trace
+    }
   }
 
-  private isValidTriageContent(content: string): boolean {
+  private tryParse(content: string) {
     try {
-      return DeliveyInferenceSchema.safeParse(JSON.parse(content)).success;
+      const json = JSON.parse(content);
+      return DeliveyInferenceSchema.safeParse(json).success ? json : null;
     } catch {
-      return false;
+      return null;
     }
   }
 
