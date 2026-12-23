@@ -1,7 +1,7 @@
 {
   "name": "ease-support-inference",
   "version": "1.0.0",
-  "description": "Simple, lightweight, AI inference support automation of client compliant for a dock and delivery systems",
+  "description": "Simple, lightweight, AI inference support automation of client complaint for a dock and delivery systems",
   "main": "index.js",
   "scripts": {
     "dev": "tsx watch src/server.ts",

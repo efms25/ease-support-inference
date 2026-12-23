@@ -81,18 +81,18 @@ export const tools: FunctionTool[] = [
   },
   {
     type: "function" as const,
-    name: "registerClientCompliant",
-    description: "Register a client compliant",
+    name: "registerClientComplaint",
+    description: "Register a client complaint",
     parameters: {
       type: "object",
       properties: {
         client: { type: "string", description: "client informed reference" },
-        compliant: {
+        complaint: {
           type: "string",
-          description: "Full text/message of client compliant",
+          description: "Full text/message of client complaint",
         },
       },
-      required: ["client", "compliant"],
+      required: ["client", "complaint"],
       additionalProperties: false 
     },
     strict: true,

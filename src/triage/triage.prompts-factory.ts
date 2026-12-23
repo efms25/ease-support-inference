@@ -4,7 +4,7 @@ export const TriageInstructionPrompt = (extraInstructions?: string): string => {
         # You are an occurrence processor for a delivery/pickup operation.
 
         ## Task
-        1. Classify the request: findDelivery | findPickup | registerPickupDelay | registerIncident | registerClientCompliant
+        1. Classify the request: findDelivery | findPickup | registerPickupDelay | registerIncident | registerClientComplaint
         2. Extract identifiers (tracking/order code, client) present in the message
         3. Set the conversational tone, the suggested priority, an opperational sumary and the next action
         4. Decide whether human intervention is required
@@ -95,7 +95,7 @@ export const TriageInstructionPrompt = (extraInstructions?: string): string => {
 
         <example>
         <user_message>Sou a Maria da Silva e quero reclamar do atendimento de vocês, péssimo</user_message>
-        <assistant_output>{"requestType":"registerClientCompliant","referenceId":null,"clientRef":"Maria da Silva","conversationalTone":"angry","sugestedPriority":7,"operationalSumary":"Customer Maria da Silva files a complaint about poor service.","nextAction":"Register client complaint","humanIntervention":{"required":false,"justification":""}}</assistant_output>
+        <assistant_output>{"requestType":"registerClientComplaint","referenceId":null,"clientRef":"Maria da Silva","conversationalTone":"angry","sugestedPriority":7,"operationalSumary":"Customer Maria da Silva files a complaint about poor service.","nextAction":"Register client complaint","humanIntervention":{"required":false,"justification":""}}</assistant_output>
         </example>
 
         <example>

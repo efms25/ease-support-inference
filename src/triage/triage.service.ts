@@ -1,4 +1,3 @@
-import { promise } from "zod";
 import type { IDelivery } from "../delivery/delivery.interface.ts";
 import type { MockDatabase } from "../infrastructure/database/mock-database.type.ts";
 import type { IPickup } from "../pickup/pickup.interface.ts";
@@ -27,16 +26,17 @@ export class TriageService {
     return Promise.resolve(data);
   }
 
-  async registerPickupDelay(id: string, report: string, reportedAt: Date) {
+  async registerPickupDelay(id: string, report: string, reportedAt: string) {
     const pickup = this.db.pickups.find((f) => f.id === id);
 
+    const lateReportDate = new Date(reportedAt);
 
 
     if (!pickup) {
       return Promise.reject("Not Found");
     }
     pickup.lateReport = report;
-    pickup.lateReportAt = reportedAt;
+    pickup.lateReportAt = lateReportDate;
     pickup.isLate = true;
 
     return Promise.resolve(true);
@@ -63,14 +63,14 @@ export class TriageService {
     }
   }
 
-  async registerClientCompliant(
+  async registerClientComplaint(
     client: string,
-    compliant: string,
+    complaint: string,
   ): Promise<boolean> {
     try {
       const data = {
         client,
-        compliant,
+        complaint,
       };
 
       this.db.complaints.push(data);

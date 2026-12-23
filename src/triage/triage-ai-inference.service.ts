@@ -137,8 +137,8 @@ export class TriageAiInferenceService {
           args.type,
         );
       }
-      case "registerClientCompliant": {
-        return this.triageService.registerClientCompliant(
+      case "registerClientComplaint": {
+        return this.triageService.registerClientComplaint(
           args.client,
           args.complaint,
         );

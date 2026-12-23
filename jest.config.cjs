@@ -3,7 +3,7 @@ module.exports = {
 
   testEnvironment: "node",
 
-  extensionsToTreatAsEsm: ["ts"],
+  extensionsToTreatAsEsm: [".ts"],
 
   transform: {
     "^.+\\.tsx?$": [

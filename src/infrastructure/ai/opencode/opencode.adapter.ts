@@ -36,7 +36,7 @@ export class OpencodeAdapter implements AiProvider {
         input: messages,
         tools: tools ?? [],
         ...(options.max_tokens ? {max_output_tokens: options.max_tokens} : {}),
-        ...(options.temperature ? {temperature: options.temperature} : {}),
+        ...(options.temperature !== undefined ? {temperature: options.temperature} : {}),
         ...(outputFormat !== undefined
           ? {
               text: {
