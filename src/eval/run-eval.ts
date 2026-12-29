@@ -1,3 +1,5 @@
+import 'dotenv/config'
+
 import { createHash } from "node:crypto";
 import { performance } from "node:perf_hooks";
 import { AiModelProviderRegistry } from "../infrastructure/ai/AiModelsProvider.registry.ts";
