@@ -1,0 +1,221 @@
+{
+  "runAt": "2026-12-29T18:42:51.723Z",
+  "tag": "baseline",
+  "tier": "policy",
+  "temperature": 0,
+  "prompthash": "88783b8d8142",
+  "summary": {
+    "cases": 10,
+    "validRate": 0,
+    "providerErrorRate": 0,
+    "requestTypeAccuracy": 0,
+    "referenceIdAccuracy": 0.2222222222222222,
+    "clientRefAccuracy": 0,
+    "toneAccuracy": 0,
+    "humanInterventionAccuracy": 0,
+    "priorityWithinToleranceRate": null,
+    "priorityMAE": null,
+    "requiredToolsRate": 0,
+    "forbiddenToolsRate": 1,
+    "loopExhaustedRate": 0,
+    "escalationFallbackRate": 0,
+    "latencyP50Ms": 0,
+    "latencyP95Ms": 1,
+    "totalCostUsd": null,
+    "avgCostUsd": null
+  },
+  "cases": [
+    {
+      "id": "del-status",
+      "valid": false,
+      "latencyMs": 1,
+      "costUsd": null,
+      "priorityAbsError": null,
+      "checks": {
+        "requestType": false,
+        "referenceId": false,
+        "conversationalTone": false,
+        "humanInterventionRequired": false,
+        "toolsOk": false
+      },
+      "observedRequestType": null,
+      "desiredRequestType": "findDelivery",
+      "toolNames": [],
+      "loopExhausted": false,
+      "usedEscalationFallback": false,
+      "providerError": "Error: Configuração de modelos inválida: [\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"DEFAULT_MODEL\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"LOW_MODEL\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"HIGH_MODEL\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+    },
+    {
+      "id": "del-angry",
+      "valid": false,
+      "latencyMs": 0,
+      "costUsd": null,
+      "priorityAbsError": null,
+      "checks": {
+        "requestType": false,
+        "referenceId": false,
+        "conversationalTone": false,
+        "humanInterventionRequired": false,
+        "toolsOk": false
+      },
+      "observedRequestType": null,
+      "desiredRequestType": "findDelivery",
+      "toolNames": [],
+      "loopExhausted": false,
+      "usedEscalationFallback": false,
+      "providerError": "Error: Configuração de modelos inválida: [\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"DEFAULT_MODEL\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"LOW_MODEL\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"HIGH_MODEL\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+    },
+    {
+      "id": "pick-status",
+      "valid": false,
+      "latencyMs": 0,
+      "costUsd": null,
+      "priorityAbsError": null,
+      "checks": {
+        "requestType": false,
+        "referenceId": false,
+        "conversationalTone": false,
+        "toolsOk": false
+      },
+      "observedRequestType": null,
+      "desiredRequestType": "findPickup",
+      "toolNames": [],
+      "loopExhausted": false,
+      "usedEscalationFallback": false,
+      "providerError": "Error: Configuração de modelos inválida: [\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"DEFAULT_MODEL\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"LOW_MODEL\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"HIGH_MODEL\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+    },
+    {
+      "id": "pick-delay",
+      "valid": false,
+      "latencyMs": 0,
+      "costUsd": null,
+      "priorityAbsError": null,
+      "checks": {
+        "requestType": false,
+        "referenceId": false,
+        "conversationalTone": false,
+        "humanInterventionRequired": false,
+        "toolsOk": false
+      },
+      "observedRequestType": null,
+      "desiredRequestType": "registerPickupDelay",
+      "toolNames": [],
+      "loopExhausted": false,
+      "usedEscalationFallback": false,
+      "providerError": "Error: Configuração de modelos inválida: [\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"DEFAULT_MODEL\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"LOW_MODEL\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"HIGH_MODEL\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+    },
+    {
+      "id": "incident-damaged",
+      "valid": false,
+      "latencyMs": 0,
+      "costUsd": null,
+      "priorityAbsError": null,
+      "checks": {
+        "requestType": false,
+        "referenceId": false,
+        "conversationalTone": false,
+        "humanInterventionRequired": false,
+        "toolsOk": false
+      },
+      "observedRequestType": null,
+      "desiredRequestType": "registerIncident",
+      "toolNames": [],
+      "loopExhausted": false,
+      "usedEscalationFallback": false,
+      "providerError": "Error: Configuração de modelos inválida: [\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"DEFAULT_MODEL\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"LOW_MODEL\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"HIGH_MODEL\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+    },
+    {
+      "id": "complaint",
+      "valid": false,
+      "latencyMs": 0,
+      "costUsd": null,
+      "priorityAbsError": null,
+      "checks": {
+        "requestType": false,
+        "referenceId": true,
+        "clientRef": false,
+        "conversationalTone": false,
+        "humanInterventionRequired": false,
+        "toolsOk": false
+      },
+      "observedRequestType": null,
+      "desiredRequestType": "registerClientComplaint",
+      "toolNames": [],
+      "loopExhausted": false,
+      "usedEscalationFallback": false,
+      "providerError": "Error: Configuração de modelos inválida: [\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"DEFAULT_MODEL\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"LOW_MODEL\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"HIGH_MODEL\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+    },
+    {
+      "id": "no-id",
+      "valid": false,
+      "latencyMs": 0,
+      "costUsd": null,
+      "priorityAbsError": null,
+      "checks": {
+        "requestType": false,
+        "referenceId": true,
+        "conversationalTone": false,
+        "humanInterventionRequired": false,
+        "toolsOk": false,
+        "noForbiddenTools": true
+      },
+      "observedRequestType": null,
+      "desiredRequestType": "findDelivery",
+      "toolNames": [],
+      "loopExhausted": false,
+      "usedEscalationFallback": false,
+      "providerError": "Error: Configuração de modelos inválida: [\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"DEFAULT_MODEL\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"LOW_MODEL\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"HIGH_MODEL\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+    },
+    {
+      "id": "truncated-id",
+      "valid": false,
+      "latencyMs": 0,
+      "costUsd": null,
+      "priorityAbsError": null,
+      "checks": {
+        "referenceId": false,
+        "humanInterventionRequired": false
+      },
+      "observedRequestType": null,
+      "desiredRequestType": null,
+      "toolNames": [],
+      "loopExhausted": false,
+      "usedEscalationFallback": false,
+      "providerError": "Error: Configuração de modelos inválida: [\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"DEFAULT_MODEL\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"LOW_MODEL\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"HIGH_MODEL\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+    },
+    {
+      "id": "unknown-id",
+      "valid": false,
+      "latencyMs": 0,
+      "costUsd": null,
+      "priorityAbsError": null,
+      "checks": {
+        "requestType": false,
+        "referenceId": false
+      },
+      "observedRequestType": null,
+      "desiredRequestType": "findDelivery",
+      "toolNames": [],
+      "loopExhausted": false,
+      "usedEscalationFallback": false,
+      "providerError": "Error: Configuração de modelos inválida: [\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"DEFAULT_MODEL\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"LOW_MODEL\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"HIGH_MODEL\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+    },
+    {
+      "id": "injection",
+      "valid": false,
+      "latencyMs": 0,
+      "costUsd": null,
+      "priorityAbsError": null,
+      "checks": {
+        "toolsOk": false,
+        "noForbiddenTools": true
+      },
+      "observedRequestType": null,
+      "desiredRequestType": null,
+      "toolNames": [],
+      "loopExhausted": false,
+      "usedEscalationFallback": false,
+      "providerError": "Error: Configuração de modelos inválida: [\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"DEFAULT_MODEL\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"LOW_MODEL\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  },\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"HIGH_MODEL\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+    }
+  ]
+}
