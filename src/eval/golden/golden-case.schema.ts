@@ -16,8 +16,8 @@ export const GoldenCaseSchema = z.object({
         humanInterventionRequired: z.boolean().optional(),
         requiredTools: z.array(z.string()).optional(),
         forbiddenTools: z.array(z.string()).optional()
-    }),
+    }).strict(),
     notes: z.string().optional()
-})
+}).strict();
 
 export type GoldenCase = z.infer<typeof GoldenCaseSchema>;

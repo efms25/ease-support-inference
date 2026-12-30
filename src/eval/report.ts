@@ -21,7 +21,7 @@ export function summarize(scores: CaseScore[]) {
     return {
         cases: scores.length,
         validRate: rate(scores.map((s) => s.valid)),
-        providerErrorRate: rate(scores.map((s) => (s.providerError ? false : true))),
+        providerErrorRate: rate(scores.map((s) => Boolean(s.providerError))),
         requestTypeAccuracy: rate(scores.map((s) => s.checks.requestType)),
         referenceIdAccuracy: rate(scores.map((s) => s.checks.referenceId)),
         clientRefAccuracy: rate(scores.map((s) => s.checks.clientRef)),

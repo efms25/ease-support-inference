@@ -4,6 +4,16 @@ import type { GoldenCase } from "./golden/golden-case.schema.ts";
 
 export type CaseScore = {
   id: string;
+  steps: Array<{
+    task: string;
+    model: string | null;
+    durationMs: number;
+    functionCallNames: string[];
+    inputTokens: number | null;
+    outputToken: number | null;
+    totalTokens: number | null;
+  }>;
+  iterations: number;
   valid: boolean;
   latencyMs: number;
   costUsd: number | null;
@@ -33,6 +43,25 @@ export function scoreCase(
   providerError?: string,
 ): CaseScore {
   const exp = golden.expected;
+  if (!run) {
+    return {
+      id: golden.id,
+      valid: false,
+      latencyMs: Math.round(latencyMs),
+      costUsd,
+      priorityAbsError: null,
+      checks: {},
+      observedRequestType: null,
+      desiredRequestType: exp.requestType ?? null,
+      toolNames: [],
+      steps: [],
+      iterations: 0,
+      loopExhausted: false,
+      usedEscalationFallback: false,
+      ...(providerError ? { providerError } : {}),
+    };
+  }
+
   const out = run ? (run.output as TriageOutput | null) : null;
   const toolNames = run ? run.trace.toolCalls.map((t) => t.name) : [];
   const checks: CaseScore["checks"] = {};
@@ -74,6 +103,16 @@ export function scoreCase(
     desiredRequestType: exp.requestType ?? null,
     toolNames,
     loopExhausted: run ? run.trace.iterations >= 10 : false,
+    steps: run.trace.steps.map((s) => ({
+      task: s.task,
+      model: s.model ?? null,
+      durationMs: s.durationMs,
+      functionCallNames: s.functionCallNames,
+      inputTokens: s.usage?.inputTokens ?? null,
+      outputToken: s.usage?.outputToken ?? null,
+      totalTokens: s.usage?.totalTokens ?? null,
+    })),
+    iterations: run.trace.iterations,
     usedEscalationFallback: run
       ? run.trace.finalSource === "escalation-fallback"
       : false,

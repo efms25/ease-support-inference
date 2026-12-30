@@ -7,7 +7,7 @@ export type TriageTask =
 
 export type TriageUsage = {
   inputTokens?: number | undefined;
-  outputTokens?: number | undefined;
+  outputToken?: number | undefined;
   totalTokens?: number | undefined;
 };
 

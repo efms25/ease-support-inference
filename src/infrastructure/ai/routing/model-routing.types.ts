@@ -4,7 +4,8 @@ export type ModelTier = 'low' | 'high';
 
 export type ModelRef = {
     provider: AiProviderName;
-    model: string
+    model: string,
+    supportsJsonSchemaWithTools?: boolean
 }
 
 export type ModelCatalog = {

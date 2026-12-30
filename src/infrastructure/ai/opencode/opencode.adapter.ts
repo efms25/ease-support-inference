@@ -5,6 +5,7 @@ import type { AiProviderQuestion } from "../AiProviderQuestion.type.ts";
 import type { AiProviderResponse } from "../AiProviderResponse.type.ts";
 import { randomUUID } from "node:crypto";
 import type { FunctionTool } from "openai/resources/responses/responses.mjs";
+import { getModelCapabilities } from "../routing/model-capabilities.ts";
 
 export class OpencodeAdapter implements AiProvider {
   private client: OpenAI;
@@ -23,11 +24,19 @@ export class OpencodeAdapter implements AiProvider {
   ): Promise<AiProviderResponse> {
     const model = options?.model;
 
-    if(!model) {
-      throw new Error("OpencodeAdapter: options.model is required; Resolve trough ModelRouter")
+    if (!model) {
+      throw new Error(
+        "OpencodeAdapter: options.model is required; Resolve trough ModelRouter",
+      );
     }
 
     const outputFormat = options?.outputFormat;
+
+    const capabilities = getModelCapabilities(model);
+    const allowJsonSchema =
+      outputFormat !== undefined && capabilities.supportsJsonSchemaWithTools;
+    const allowTemperature =
+      outputFormat !== undefined && capabilities.supportsTemperature;
 
     const inference = await this.client.responses.create(
       {
@@ -35,9 +44,11 @@ export class OpencodeAdapter implements AiProvider {
         instructions,
         input: messages,
         tools: tools ?? [],
-        ...(options.max_tokens ? {max_output_tokens: options.max_tokens} : {}),
-        ...(options.temperature !== undefined ? {temperature: options.temperature} : {}),
-        ...(outputFormat !== undefined
+        ...(options?.max_tokens !== undefined
+          ? { max_output_tokens: options.max_tokens }
+          : {}),
+        ...(allowTemperature ? { temperature: options.temperature } : {}),
+        ...(allowJsonSchema
           ? {
               text: {
                 format: {
@@ -62,7 +73,9 @@ export class OpencodeAdapter implements AiProvider {
     const response: AiProviderResponse = {
       content: inference.output_text,
       id: inference.id,
-      functionCalls: inference.output.filter(item => item.type === "function_call"),
+      functionCalls: inference.output.filter(
+        (item) => item.type === "function_call",
+      ),
       provider: "opencode-go",
       model,
       usage: {
