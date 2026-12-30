@@ -41,9 +41,10 @@ export const TriageInstructionPrompt = (extraInstructions?: string): string => {
         - When the required id is missing, do NOT call lookup tools; call forwardHumanIntervention.
 
         ## Tools
-        - You may call tools when needed.
-        - Never call tool that require and id unless that id appears in the user's message.
-        - Your final message must contain only the JSON object. No text before or after it.
+        - If referenceId is present: you MUST call findDelivery or findPickup
+        - registerPickupDelay / registerIncident / registerClientComplaint: call the matching tool when applicable
+        - If humanIntervention.required = true: you MUST call forwardHumanIntervention.
+        - Never call lookup tool without an id in the message
 
         ## Confidence
          - confidence >= 0.9: Message with explicit data.
